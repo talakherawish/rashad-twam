@@ -29,6 +29,9 @@ const i18n = {
     link: 'رابط',
     allPublications: 'جميع المنشورات',
     openPublication: 'فتح المنشور',
+    kindPdf: 'تحميل PDF',
+    kindWatch: 'مشاهدة',
+    kindView: 'عرض',
     abstract: 'الملخص',
     abstractOther: 'الملخص (بالإنجليزية)',
     readMore: 'اقرأ المزيد',
@@ -45,6 +48,9 @@ const i18n = {
     noResults: 'لا توجد منشورات مطابقة للبحث.',
     loadError: 'تعذّر تحميل قائمة المنشورات.',
     experience: 'الخبرة',
+    present: 'الآن',
+    tlBack: 'السابق',
+    tlForward: 'التالي',
     education: 'التعليم',
     contact: 'تواصل',
     email: 'البريد الإلكتروني',
@@ -86,6 +92,9 @@ const i18n = {
     link: 'Link',
     allPublications: 'All publications',
     openPublication: 'Open publication',
+    kindPdf: 'Download PDF',
+    kindWatch: 'Watch',
+    kindView: 'View',
     abstract: 'Abstract',
     abstractOther: 'Abstract (in Arabic)',
     readMore: 'Read more',
@@ -102,6 +111,9 @@ const i18n = {
     noResults: 'No publications match your search.',
     loadError: 'The publications list could not be loaded.',
     experience: 'Experience',
+    present: 'Present',
+    tlBack: 'Previous',
+    tlForward: 'Next',
     education: 'Education',
     contact: 'Contact',
     email: 'Email',
@@ -303,3 +315,10 @@ document.querySelectorAll('a[href^="http"]').forEach((a) => {
   a.target = '_blank';
   a.rel = 'noopener';
 });
+
+// What a publication link leads to, for its button label: a file, a video or a page.
+function linkKind(href) {
+  if (/\.pdf($|[?#])/i.test(href) || /drive\.google\.com\/file\//.test(href)) return 'kindPdf';
+  if (/youtu\.?be/.test(href)) return 'kindWatch';
+  return 'kindView';
+}

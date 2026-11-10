@@ -1531,5 +1531,27 @@
   "year": 2024,
   "status": "Published",
   "links": []
+ },
+ {
+  "id": 75,
+  "group": "papers",
+  "category_en": "Working paper",
+  "category_ar": "أوراق عمل",
+  "title_en": "The Constitutional System of the Palestine Liberation Organization",
+  "title_ar": "النظام الدستوري لمنظمة التحرير الفلسطينية",
+  "coauthors_en": "",
+  "coauthors_ar": "",
+  "venue_en": "SSRN",
+  "venue_ar": "SSRN",
+  "details": "SSRN 3585168",
+  "date_en": "2020",
+  "date_ar": "2020",
+  "year": 2020,
+  "status": "Published",
+  "links": [
+   "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3585168"
+  ],
+  "abstract_ar": "",
+  "abstract_en": ""
  }
 ]

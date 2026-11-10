@@ -27,9 +27,13 @@ const pubHref = (p) => root + pubPath(p);
 
 // "Newer" points back toward the start of the line, "older" onward, as in the list.
 function navLink(p, key) {
-  const a = el('a', { class: 'pub-nav-link ' + key, href: pubHref(p) },
-    el('span', { class: 'pub-nav-label' }, t(key)),
-    el('span', { class: 'pub-nav-title', dir: 'auto' }, p['title_' + lang]));
+  // The label and title sit in .pub-nav-peek: a card beside the button on wide
+  // screens, plain content of the link everywhere else.
+  const when = p.status === 'Forthcoming' ? t('forthcoming') : String(p.year || '');
+  const a = el('a', { class: 'pub-nav-link ' + key, href: pubHref(p), 'aria-label': `${t(key)}: ${p['title_' + lang]}` },
+    el('span', { class: 'pub-nav-peek' },
+      el('span', { class: 'pub-nav-label' }, when ? `${t(key)} · ${when}` : t(key)),
+      el('span', { class: 'pub-nav-title', dir: 'auto' }, p['title_' + lang])));
   a.insertAdjacentHTML('afterbegin', CHEVRON_ICON);
   return a;
 }
@@ -98,7 +102,7 @@ function renderPub() {
   const links = pub.links || [];
   $('.pub-links').hidden = !links.length;
   $('.pub-links').replaceChildren(...links.map((href, i) => {
-    const a = externalLink(href, i ? `${t('link')} ${i + 1}` : t('openPublication'),
+    const a = externalLink(href, t(linkKind(href)),
       { class: i ? 'pub-link' : 'pub-link primary' });
     a.insertAdjacentHTML('beforeend', ARROW_ICON);
     return a;

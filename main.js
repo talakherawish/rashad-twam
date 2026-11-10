@@ -1,27 +1,42 @@
-// Newest start date first.
+// Each entry: from is [year, month?]; to is a year, 'now', or omitted (a single year).
+// Entries are sorted by time below, so they can be listed in any order. A logo is a
+// file in assets/ (transparent PNG/SVG); without one the tile shows the `mark` letters.
+const LOGO_DIR = 'assets/';
 const experience = [
-  { ar: ['خبير قانوني انتخابي', 'Adam Smith International', '2026 – الآن'],
-    en: ['Legal Electoral Expert', 'Adam Smith International', '2026 – present'] },
-  { ar: ['المدير العام', 'مركز قرار لأبحاث الشأن العام، رام الله', 'ديسمبر 2025 – الآن'],
-    en: ['General Director', 'Qarar Center for Public Affairs Research, Ramallah', 'Dec 2025 – present'] },
-  { ar: ['مستشار قانوني للوزير', 'وزارة العدل، رام الله', '2014'],
-    en: ['Legal Advisor to the Minister', 'Ministry of Justice, Ramallah', '2014'] },
-  { ar: ['مستشار قانوني', 'المعهد القضائي الفلسطيني', '2013'],
-    en: ['Legal Advisor', 'Palestinian Judicial Institute', '2013'] },
-  { ar: ['منسق العيادة القانونية وعضو هيئة تدريس', 'جامعة الخليل', '2011 – 2013'],
-    en: ['Legal Clinic Coordinator and Lecturer', 'Hebron University', '2011 – 2013'] },
-  { ar: ['عضو هيئة تدريس وباحث', 'جامعة بيرزيت', '2008 – الآن'],
-    en: ['Faculty member and researcher', 'Birzeit University', '2008 – present'] },
+  { from: [2026], to: 'now', mark: 'ASI', logo: 'logos/asi.svg',
+    ar: ['خبير قانوني انتخابي', 'Adam Smith International'],
+    en: ['Legal Electoral Expert', 'Adam Smith International'] },
+  { from: [2025, 12], to: 'now', mark: 'QC', logo: 'qarar-icon.png',
+    ar: ['المدير العام', 'مركز قرار لأبحاث الشأن العام، رام الله'],
+    en: ['General Director', 'Qarar Center for Public Affairs Research, Ramallah'] },
+  { from: [2014], mark: 'MoJ', logo: 'logos/moj.png',
+    ar: ['مستشار قانوني للوزير', 'وزارة العدل، رام الله'],
+    en: ['Legal Advisor to the Minister', 'Ministry of Justice, Ramallah'] },
+  { from: [2013], mark: 'PJI', logo: 'logos/pji.png',
+    ar: ['مستشار قانوني', 'المعهد القضائي الفلسطيني'],
+    en: ['Legal Advisor', 'Palestinian Judicial Institute'] },
+  { from: [2011], to: 2013, mark: 'HU', logo: 'logos/hebron.png',
+    ar: ['منسق العيادة القانونية وعضو هيئة تدريس', 'جامعة الخليل'],
+    en: ['Legal Clinic Coordinator and Lecturer', 'Hebron University'] },
+  { from: [2008], to: 'now', mark: 'BZU', logo: 'logos/birzeit.png',
+    ar: ['عضو هيئة تدريس وباحث', 'جامعة بيرزيت'],
+    en: ['Faculty member and researcher', 'Birzeit University'] },
 ];
 
 const education = [
-  { ar: ['دكتوراه في القانون العام', 'جامعة تونس المنار', '2018'],
-    en: ['PhD in Public Law', 'Tunis El-Manar University', '2018'] },
-  { ar: ['ماجستير في الدراسات الدولية', 'جامعة بيرزيت', '2011'],
-    en: ['MA in International Studies', 'Birzeit University', '2011'] },
-  { ar: ['بكالوريوس في القانون', 'جامعة بيرزيت', '2008'],
-    en: ['BA in Law', 'Birzeit University', '2008'] },
+  { from: [2018], mark: 'TEM', logo: 'logos/tunis.png',
+    ar: ['دكتوراه في القانون العام', 'جامعة تونس المنار'],
+    en: ['PhD in Public Law', 'Tunis El-Manar University'] },
+  { from: [2011], mark: 'BZU', logo: 'logos/birzeit.png',
+    ar: ['ماجستير في الدراسات الدولية', 'جامعة بيرزيت'],
+    en: ['MA in International Studies', 'Birzeit University'] },
+  { from: [2008], mark: 'BZU', logo: 'logos/birzeit.png',
+    ar: ['بكالوريوس في القانون', 'جامعة بيرزيت'],
+    en: ['BA in Law', 'Birzeit University'] },
 ];
+
+const startOf = ({ from: [y, m = 0] }) => y * 13 + m;
+for (const list of [experience, education]) list.sort((a, b) => startOf(b) - startOf(a));
 
 // Filters: key in i18n -> which `group` values belong to it
 const filters = [
@@ -35,6 +50,7 @@ const filters = [
 
 const FIRST_YEAR_AT_BIRZEIT = 2008;
 const ALL_LIMIT = 10;
+const OPEN_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
 const CHECK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
 let pubs = [];
@@ -53,17 +69,136 @@ document.addEventListener('langchange', () => {
 
 /* ---------- Experience & education ---------- */
 
+const ITEM_W = 300; // keep in sync with --item in styles.css
+
+function monthName(m) {
+  return new Intl.DateTimeFormat(lang, { month: 'short' }).format(new Date(2000, m - 1, 1));
+}
+
+function datesBlock({ from: [y, m], to }) {
+  const range = to === 'now'
+    ? el('span', { class: 'now' }, t('present'))
+    : to ? el('span', { class: 'to', dir: 'ltr' }, '– ' + to) : null;
+  return el('div', { class: 'dates' },
+    el('span', { class: 'mo' }, m ? monthName(m) : ''), // always there, so years line up
+    el('span', { class: 'yr', dir: 'ltr' }, String(y)),
+    range);
+}
+
+function logoTile(item) {
+  const tile = el('span', { class: 'logo', 'aria-hidden': 'true' }, el('b', {}, item.mark));
+  if (item.logo) {
+    const img = el('img', { src: LOGO_DIR + item.logo, alt: '' });
+    img.onerror = () => img.remove(); // falls back to the letters
+    img.onload = () => tile.classList.add('has-img');
+    tile.append(img);
+  }
+  return tile;
+}
+
 function renderCv() {
   for (const [id, items] of [['experience', experience], ['education', education]]) {
-    $('#' + id).replaceChildren(...items.map((item, i) => {
-      const [role, org, dates] = item[lang];
-      // --i paces the line drawing from dot to dot
-      return el('li', { style: '--i:' + i },
-        el('div', { class: 'dates' }, dates),
+    const tl = $('#' + id);
+    tl.replaceChildren(...items.map((item) => {
+      const [role, org] = item[lang];
+      return el('li', { class: 'tl-item' },
+        datesBlock(item),
+        logoTile(item),
         el('div', { class: 'role' }, role),
         el('div', { class: 'org', dir: 'auto' }, ...linkOrgs(org)));
     }));
+    tl.scrollLeft = 0;
+    layoutTimeline(tl);
   }
+}
+
+/* The timelines scroll sideways. Whichever entry is nearest the middle (or under the
+   pointer, or focused) is in the spotlight and gets the burgundy dot. When everything
+   fits there is nothing to scroll, so the newest entry is lit until one is hovered. */
+const hovered = new WeakMap();
+
+function spot(tl, item) {
+  if (!item || tl.spotItem === item) return;
+  tl.spotItem?.classList.remove('spot');
+  item.classList.add('spot');
+  tl.spotItem = item;
+}
+
+function updateSpot(tl) {
+  const hover = hovered.get(tl);
+  const items = [...tl.children];
+  if (hover) return spot(tl, hover);
+  if (tl.classList.contains('fits')) return spot(tl, items[0]);
+  const mid = tl.getBoundingClientRect().left + tl.clientWidth / 2;
+  let best = items[0];
+  let gap = Infinity;
+  for (const it of items) {
+    const r = it.getBoundingClientRect();
+    const d = Math.abs(r.left + r.width / 2 - mid);
+    if (d < gap) { gap = d; best = it; }
+  }
+  spot(tl, best);
+}
+
+function layoutTimeline(tl) {
+  tl.classList.toggle('fits', tl.children.length * ITEM_W + 64 <= tl.clientWidth);
+  tl.spotItem?.classList.remove('spot');
+  tl.spotItem = null;
+  updateSpot(tl);
+}
+
+function initTimelines() {
+  for (const tl of document.querySelectorAll('.timeline')) {
+    let frame = 0;
+    tl.addEventListener('scroll', () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => updateSpot(tl));
+    }, { passive: true });
+    tl.addEventListener('pointerover', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      hovered.set(tl, e.target.closest('.tl-item'));
+      updateSpot(tl);
+    });
+    tl.addEventListener('pointerleave', () => { hovered.delete(tl); updateSpot(tl); });
+    tl.addEventListener('focusin', (e) => {
+      const item = e.target.closest('.tl-item');
+      if (item) { hovered.set(tl, item); updateSpot(tl); }
+    });
+    tl.addEventListener('focusout', () => { hovered.delete(tl); updateSpot(tl); });
+
+    // Mouse drag to scroll, like swiping on a touch screen
+    let drag = null;
+    tl.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button || tl.classList.contains('fits')) return;
+      drag = { x: e.clientX, left: tl.scrollLeft, moved: false };
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < 5) return;
+      drag.moved = true;
+      tl.classList.add('dragging');
+      tl.scrollLeft = drag.left - dx;
+    });
+    window.addEventListener('pointerup', () => {
+      if (!drag) return;
+      const { moved } = drag;
+      drag = null;
+      tl.classList.remove('dragging');
+      // A drag that ends over a link must not open it
+      if (moved) tl.addEventListener('click', (e) => e.preventDefault(), { once: true, capture: true });
+    });
+  }
+
+  for (const btn of document.querySelectorAll('.tl-btn')) {
+    btn.addEventListener('click', () => {
+      const tl = document.getElementById(btn.dataset.for);
+      tl.scrollBy({ left: Number(btn.dataset.dir) * ITEM_W, behavior: 'smooth' });
+    });
+  }
+  window.addEventListener('resize', () => {
+    document.querySelectorAll('.timeline').forEach(layoutTimeline);
+  });
 }
 
 /* ---------- Publications ---------- */
@@ -222,10 +357,18 @@ function pubItem(p) {
 
   const hits = query.trim() ? hitLines(p, main.textContent + ' ' + meta.textContent) : [];
 
+  // Straight to the publication, when it is online: a file, a video or a page
+  const links = (p.links || []).map((href) => {
+    const a = externalLink(href, t(linkKind(href)), { class: 'pub-open' });
+    a.insertAdjacentHTML('beforeend', OPEN_ICON);
+    return a;
+  });
+
   return el('li', { class: 'pub', 'data-year': soon ? 'soon' : String(p.year || '') },
     main,
     meta,
-    ...hits);
+    ...hits,
+    links.length ? el('p', { class: 'pub-actions' }, ...links) : null);
 }
 
 function chip(label, count, pressed, onClick) {
@@ -405,7 +548,8 @@ function renderStats() {
 setLang(initialLang());
 
 reveal(document.querySelectorAll('.intro > *, .pubs-head, .toolbar, .cv h2, .contact h2, .icons li'));
-reveal(document.querySelectorAll('.timeline'), 'draw');
+reveal(document.querySelectorAll('.timeline'));
+initTimelines();
 
 fetch('publications.json')
   .then((r) => {

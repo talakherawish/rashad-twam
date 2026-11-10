@@ -78,14 +78,27 @@
       <button type="button" class="show-all" data-i18n="showAll" hidden></button>
     </section>
 
-    <section class="cv wrap">
-      <div>
-        <h2 data-i18n="experience"></h2>
-        <ol class="timeline" id="experience"></ol>
+    <!-- Full width: the timelines run edge to edge and scroll sideways -->
+    <section class="cv">
+      <div class="cv-block">
+        <div class="wrap cv-head">
+          <h2 data-i18n="experience"></h2>
+          <div class="tl-arrows" dir="ltr">
+            <button type="button" class="tl-btn" data-dir="-1" data-for="experience" data-label="tlBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button type="button" class="tl-btn" data-dir="1" data-for="experience" data-label="tlForward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+          </div>
+        </div>
+        <ol class="timeline" id="experience" tabindex="0"></ol>
       </div>
-      <div>
-        <h2 data-i18n="education"></h2>
-        <ol class="timeline" id="education"></ol>
+      <div class="cv-block">
+        <div class="wrap cv-head">
+          <h2 data-i18n="education"></h2>
+          <div class="tl-arrows" dir="ltr">
+            <button type="button" class="tl-btn" data-dir="-1" data-for="education" data-label="tlBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button type="button" class="tl-btn" data-dir="1" data-for="education" data-label="tlForward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+          </div>
+        </div>
+        <ol class="timeline" id="education" tabindex="0"></ol>
       </div>
     </section>
   </main>
