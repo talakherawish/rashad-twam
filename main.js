@@ -60,6 +60,28 @@ let expanded = false;
 let query = '';
 let animateRows = true; // first load and "show all" fade rows in; searching doesn't
 
+// Remember the list's filters, search and sort for this tab, so coming back
+// from a publication page shows the list as the reader left it.
+const STATE_KEY = 'pubs-state';
+
+function saveState() {
+  try {
+    sessionStorage.setItem(STATE_KEY, JSON.stringify({ selected: [...selected], query, newestFirst, expanded }));
+  } catch { /* storage unavailable: nothing to remember */ }
+}
+
+function loadState() {
+  let s;
+  try { s = JSON.parse(sessionStorage.getItem(STATE_KEY)); } catch { return; }
+  if (!s) return;
+  const keys = filters.map(([k]) => k);
+  (s.selected || []).filter((k) => keys.includes(k)).forEach((k) => selected.add(k));
+  query = typeof s.query === 'string' ? s.query : '';
+  newestFirst = s.newestFirst !== false;
+  expanded = !!s.expanded;
+  $('.search input').value = query;
+}
+
 document.addEventListener('langchange', () => {
   renderCv();
   renderSort();
@@ -434,12 +456,16 @@ function renderPubs() {
 function update() {
   renderFilters();
   renderPubs();
+  saveState();
 }
+
+loadState();
 
 $('.sort').addEventListener('click', () => {
   newestFirst = !newestFirst;
   renderSort();
   renderPubs();
+  saveState();
 });
 
 $('.search input').addEventListener('input', (e) => {
@@ -459,6 +485,7 @@ $('.show-all').addEventListener('click', () => {
   expanded = true;
   animateRows = true;
   renderPubs();
+  saveState();
 });
 
 /* ---------- Sticky year with rolling digits ---------- */
