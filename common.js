@@ -7,8 +7,17 @@ const i18n = {
     metaDescription: 'د. رشاد توام: مستشار قانوني، باحث وأستاذ جامعي. المدير العام لمركز قرار لأبحاث الشأن العام وعضو هيئة تدريس في جامعة بيرزيت.',
     photoAlt: 'د. رشاد توام',
     name: 'د. رشاد توام',
-    title: 'مستشار قانوني · باحث · أستاذ جامعي',
+    title: 'مستشار قانوني وباحث وأستاذ جامعي، يكتب في القانون الدستوري والعلاقات المدنية-العسكرية.',
     bio: 'متخصص في المقاربة القانونية متداخلة الحقول مع العلوم السياسية والعلاقات المدنية-العسكرية. المدير العام لمركز قرار لأبحاث الشأن العام، وعضو هيئة تدريس وباحث في جامعة بيرزيت منذ 2008. حاصل على الدكتوراه في القانون العام من جامعة تونس المنار (2018).',
+    skipToRegister: 'إلى سجل المنشورات',
+    skipToRecord: 'إلى المنشور',
+    scoreHead: 'السجل بالأرقام',
+    noteHead: 'صاحب هذا السجل',
+    portraitCaption: 'رشاد توام، المدير العام لمركز قرار لأبحاث الشأن العام.',
+    contactLine: 'للتواصل بشأن البحث أو الاستشارة القانونية أو التدريس.',
+    colophonPage: 'هذه الصفحة',
+    colophonProfiles: 'ملفات بحثية',
+    colophonElsewhere: 'في مواقع أخرى',
     statPublished: 'عملاً منشوراً',
     statPeer: 'دراسة في مجلات محكّمة',
     statBooks: 'كتب تأليفاً وتحريراً',
@@ -32,6 +41,9 @@ const i18n = {
     kindPdf: 'تحميل PDF',
     kindWatch: 'مشاهدة',
     kindView: 'عرض',
+    kindBooks: 'كتب جوجل',
+    trackBack: 'مناصب أحدث',
+    trackNext: 'مناصب أقدم',
     abstract: 'الملخص',
     abstractOther: 'الملخص (بالإنجليزية)',
     readMore: 'اقرأ المزيد',
@@ -49,8 +61,7 @@ const i18n = {
     loadError: 'تعذّر تحميل قائمة المنشورات.',
     experience: 'الخبرة',
     present: 'الآن',
-    tlBack: 'السابق',
-    tlForward: 'التالي',
+    until: 'حتى',
     education: 'التعليم',
     contact: 'تواصل',
     email: 'البريد الإلكتروني',
@@ -70,8 +81,17 @@ const i18n = {
     metaDescription: 'Dr. Rashad Twam: legal advisor, scholar and professor. General Director of Qarar Center for Public Affairs Research and faculty member at Birzeit University.',
     photoAlt: 'Dr. Rashad Twam',
     name: 'Dr. Rashad Twam',
-    title: 'Legal Advisor · Scholar · Professor',
+    title: 'Legal advisor, scholar and professor, writing on constitutional law and civil-military relations.',
     bio: 'Specializing in interdisciplinary approaches to constitutional law, political science and civil-military relations. General Director of Qarar Center for Public Affairs Research and a faculty member and researcher at Birzeit University since 2008. PhD in Public Law, Tunis El-Manar University (2018).',
+    skipToRegister: 'Skip to the register',
+    skipToRecord: 'Skip to the publication',
+    scoreHead: 'The register in figures',
+    noteHead: 'Who wrote the register',
+    portraitCaption: 'Rashad Twam, General Director of Qarar Center for Public Affairs Research.',
+    contactLine: 'To get in touch about research, legal advice or teaching.',
+    colophonPage: 'This page',
+    colophonProfiles: 'Research profiles',
+    colophonElsewhere: 'Elsewhere',
     statPublished: 'Published works',
     statPeer: 'Peer-reviewed articles',
     statBooks: 'Books, authored and edited',
@@ -95,6 +115,9 @@ const i18n = {
     kindPdf: 'Download PDF',
     kindWatch: 'Watch',
     kindView: 'View',
+    kindBooks: 'Google Books',
+    trackBack: 'Newer posts',
+    trackNext: 'Older posts',
     abstract: 'Abstract',
     abstractOther: 'Abstract (in Arabic)',
     readMore: 'Read more',
@@ -112,8 +135,7 @@ const i18n = {
     loadError: 'The publications list could not be loaded.',
     experience: 'Experience',
     present: 'Present',
-    tlBack: 'Previous',
-    tlForward: 'Next',
+    until: 'to',
     education: 'Education',
     contact: 'Contact',
     email: 'Email',
@@ -209,7 +231,7 @@ function setLang(next) {
     node.setAttribute('aria-label', t(node.dataset.label));
     node.title = t(node.dataset.label);
   });
-  document.querySelectorAll('.lang-pill button').forEach((b) => {
+  document.querySelectorAll('.lang-switch button').forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
   });
 
@@ -245,28 +267,6 @@ function sortPubs(list, newestFirst = true) {
     .map((p, i) => [p, i])
     .sort(([a, ai], [b, bi]) => dir * (rank(a) - rank(b)) || ai - bi)
     .map(([p]) => p);
-}
-
-/* ---------- Scroll reveals ---------- */
-
-const revealer = !matchMedia('(prefers-reduced-motion: reduce)').matches
-  && 'IntersectionObserver' in window
-  && new IntersectionObserver((entries) => {
-    // Things that come into view together arrive one after another.
-    entries.filter((e) => e.isIntersecting).forEach((e, i) => {
-      e.target.style.setProperty('--delay', i * 70 + 'ms');
-      e.target.classList.add('in');
-      revealer.unobserve(e.target);
-    });
-  }, { rootMargin: '0px 0px -8% 0px' });
-
-// The hiding classes are added here, so without JS (or with reduced motion) nothing is hidden.
-function reveal(nodes, cls = 'reveal') {
-  if (!revealer) return;
-  for (const node of nodes) {
-    node.classList.add(cls);
-    revealer.observe(node);
-  }
 }
 
 /* ---------- Email ---------- */
@@ -306,7 +306,7 @@ emailLink?.addEventListener('click', async () => {
 
 /* ---------- Language switch ---------- */
 
-document.querySelectorAll('.lang-pill button').forEach((b) => {
+document.querySelectorAll('.lang-switch button').forEach((b) => {
   b.addEventListener('click', () => setLang(b.dataset.lang));
 });
 
@@ -320,5 +320,81 @@ document.querySelectorAll('a[href^="http"]').forEach((a) => {
 function linkKind(href) {
   if (/\.pdf($|[?#])/i.test(href) || /drive\.google\.com\/file\//.test(href)) return 'kindPdf';
   if (/youtu\.?be/.test(href)) return 'kindWatch';
+  if (/books\.google|google\.[a-z.]+\/books/.test(href)) return 'kindBooks';
   return 'kindView';
+}
+
+// A record often carries two links of the same kind: the publisher and a
+// library. Naming the host tells them apart, where "View" twice does not.
+function linkLabel(href) {
+  const kind = linkKind(href);
+  if (kind !== 'kindView') return t(kind);
+  try {
+    return new URL(href).hostname.replace(/^www\./, '');
+  } catch {
+    return t(kind);
+  }
+}
+
+/* ---------- Motion ----------
+   The page is whole before any of this runs: the resting state lives behind
+   html.js, so with scripting off nothing is ever hidden, and the whole block
+   is off when the reader has asked for less motion. */
+document.documentElement.classList.add('js');
+
+const stillness = matchMedia('(prefers-reduced-motion: reduce)');
+
+const revealer = 'IntersectionObserver' in window && !stillness.matches
+  ? new IntersectionObserver((entries, obs) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add('in');
+        obs.unobserve(e.target);
+      }
+    }, { rootMargin: '0px 0px -10% 0px' })
+  : null;
+
+// Each node rises once, as it comes into view, and stays risen.
+function reveal(nodes, step = 0) {
+  let i = 0;
+  for (const n of nodes) {
+    if (!revealer) { n.classList.add('rise', 'in'); continue; }
+    if (step) n.style.setProperty('--rise-delay', (i++ % 8) * step + 'ms');
+    n.classList.add('rise');
+    revealer.observe(n);
+  }
+}
+
+// A figure counts up to the number it already says, so the page never shows a
+// value it has not got; with less motion asked for, it simply says it.
+function countTo(node, to, ms = 900) {
+  if (stillness.matches || !Number.isFinite(to)) { node.textContent = String(to); return; }
+  const from = 0;
+  const start = performance.now();
+  (function step(now) {
+    const k = Math.min(1, (now - start) / ms);
+    const eased = 1 - Math.pow(1 - k, 3);
+    node.textContent = String(Math.round(from + (to - from) * eased));
+    if (k < 1) requestAnimationFrame(step);
+  })(start);
+}
+
+// The figures wait to be looked at. Each one holds at zero until its strip
+// first comes into view, then runs up to the number the markup already
+// printed; with less motion asked for, or no observer, it simply says it.
+const counter = 'IntersectionObserver' in window && !stillness.matches
+  ? new IntersectionObserver((entries, obs) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        obs.unobserve(e.target);
+        countTo(e.target, Number(e.target.dataset.countTo));
+      }
+    }, { rootMargin: '0px 0px -8% 0px' })
+  : null;
+
+function countOnView(node, to) {
+  if (!counter || !Number.isFinite(to)) { node.textContent = String(to); return; }
+  node.dataset.countTo = String(to);
+  node.textContent = '0';
+  counter.observe(node);
 }

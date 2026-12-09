@@ -58,7 +58,6 @@ const selected = new Set(); // empty = all
 let newestFirst = true;
 let expanded = false;
 let query = '';
-let animateRows = true; // first load and "show all" fade rows in; searching doesn't
 
 // Remember the list's filters, search and sort for this tab, so coming back
 // from a publication page shows the list as the reader left it.
@@ -91,20 +90,20 @@ document.addEventListener('langchange', () => {
 
 /* ---------- Experience & education ---------- */
 
-const ITEM_W = 300; // keep in sync with --item in styles.css
-
 function monthName(m) {
   return new Intl.DateTimeFormat(lang, { month: 'short' }).format(new Date(2000, m - 1, 1));
 }
 
+// Agate dates, as a paper sets a listing: the month if there is one, the year,
+// and either the year it ran to or the word for still running.
 function datesBlock({ from: [y, m], to }) {
   const range = to === 'now'
     ? el('span', { class: 'now' }, t('present'))
-    : to ? el('span', { class: 'to', dir: 'ltr' }, '– ' + to) : null;
+    : to ? [el('span', { class: 'to' }, t('until')), el('span', { class: 'yr', dir: 'ltr' }, String(to))] : [];
   return el('div', { class: 'dates' },
-    el('span', { class: 'mo' }, m ? monthName(m) : ''), // always there, so years line up
+    m ? el('span', { class: 'mo' }, monthName(m)) : null,
     el('span', { class: 'yr', dir: 'ltr' }, String(y)),
-    range);
+    ...[range].flat());
 }
 
 function logoTile(item) {
@@ -118,108 +117,129 @@ function logoTile(item) {
   return tile;
 }
 
+// The posts read side by side on one track, each stop pinned to the rule that
+// runs through them. The degrees stay as ruled rows beside the note, where a
+// narrow column has no room for a logo.
 function renderCv() {
-  for (const [id, items] of [['experience', experience], ['education', education]]) {
-    const tl = $('#' + id);
-    tl.replaceChildren(...items.map((item) => {
+  const track = $('#experience');
+  if (track) {
+    track.replaceChildren(...experience.map((item) => {
       const [role, org] = item[lang];
-      return el('li', { class: 'tl-item' },
+      return el('li', { class: 'stop' },
         datesBlock(item),
+        el('span', { class: 'stop__pin', 'aria-hidden': 'true' }),
         logoTile(item),
         el('div', { class: 'role' }, role),
-        el('div', { class: 'org', dir: 'auto' }, ...linkOrgs(org)));
+        el('div', { class: 'org' }, el('bdi', {}, ...linkOrgs(org))));
     }));
-    tl.scrollLeft = 0;
-    layoutTimeline(tl);
+    track.scrollLeft = 0;
+    layoutTrack(track);
+  }
+
+  const degrees = $('#education');
+  if (degrees) {
+    degrees.replaceChildren(...education.map((item) => {
+      const [role, org] = item[lang];
+      return el('li', { class: 'entry' },
+        el('div', { class: 'role' }, role),
+        el('div', { class: 'org' }, el('bdi', {}, ...linkOrgs(org))),
+        datesBlock(item));
+    }));
   }
 }
 
-/* The timelines scroll sideways. Whichever entry is nearest the middle (or under the
-   pointer, or focused) is in the spotlight and gets the burgundy dot. When everything
-   fits there is nothing to scroll, so the newest entry is lit until one is hovered. */
+/* The track reads side by side. Whichever stop is nearest the middle, or under
+   the pointer, or focused, is the lit one; when they all fit there is nothing
+   to scroll, so the newest stays lit until a reader picks another. */
+const STOP_W = 272; // keep in sync with --stop in styles.css
 const hovered = new WeakMap();
 
-function spot(tl, item) {
-  if (!item || tl.spotItem === item) return;
-  tl.spotItem?.classList.remove('spot');
-  item.classList.add('spot');
-  tl.spotItem = item;
+function light(track, stop) {
+  if (!stop || track.litStop === stop) return;
+  track.litStop?.classList.remove('lit');
+  stop.classList.add('lit');
+  track.litStop = stop;
 }
 
-function updateSpot(tl) {
-  const hover = hovered.get(tl);
-  const items = [...tl.children];
-  if (hover) return spot(tl, hover);
-  if (tl.classList.contains('fits')) return spot(tl, items[0]);
-  const mid = tl.getBoundingClientRect().left + tl.clientWidth / 2;
-  let best = items[0];
+function updateLit(track) {
+  const stops = [...track.children];
+  if (!stops.length) return;
+  const under = hovered.get(track);
+  if (under) return light(track, under);
+  if (track.classList.contains('fits')) return light(track, stops[0]);
+  const box = track.getBoundingClientRect();
+  const mid = box.left + box.width / 2;
+  let best = stops[0];
   let gap = Infinity;
-  for (const it of items) {
-    const r = it.getBoundingClientRect();
+  for (const stop of stops) {
+    const r = stop.getBoundingClientRect();
     const d = Math.abs(r.left + r.width / 2 - mid);
-    if (d < gap) { gap = d; best = it; }
+    if (d < gap) { gap = d; best = stop; }
   }
-  spot(tl, best);
+  light(track, best);
 }
 
-function layoutTimeline(tl) {
-  tl.classList.toggle('fits', tl.children.length * ITEM_W + 64 <= tl.clientWidth);
-  tl.spotItem?.classList.remove('spot');
-  tl.spotItem = null;
-  updateSpot(tl);
+function layoutTrack(track) {
+  track.classList.toggle('fits', track.children.length * STOP_W + 96 <= track.clientWidth);
+  track.litStop?.classList.remove('lit');
+  track.litStop = null;
+  updateLit(track);
 }
 
-function initTimelines() {
-  for (const tl of document.querySelectorAll('.timeline')) {
+function initTrack() {
+  for (const track of document.querySelectorAll('.track')) {
     let frame = 0;
-    tl.addEventListener('scroll', () => {
+    track.addEventListener('scroll', () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => updateSpot(tl));
+      frame = requestAnimationFrame(() => updateLit(track));
     }, { passive: true });
-    tl.addEventListener('pointerover', (e) => {
+    track.addEventListener('pointerover', (e) => {
       if (e.pointerType !== 'mouse') return;
-      hovered.set(tl, e.target.closest('.tl-item'));
-      updateSpot(tl);
+      hovered.set(track, e.target.closest('.stop'));
+      updateLit(track);
     });
-    tl.addEventListener('pointerleave', () => { hovered.delete(tl); updateSpot(tl); });
-    tl.addEventListener('focusin', (e) => {
-      const item = e.target.closest('.tl-item');
-      if (item) { hovered.set(tl, item); updateSpot(tl); }
+    track.addEventListener('pointerleave', () => { hovered.delete(track); updateLit(track); });
+    track.addEventListener('focusin', (e) => {
+      const stop = e.target.closest('.stop');
+      if (stop) { hovered.set(track, stop); updateLit(track); }
     });
-    tl.addEventListener('focusout', () => { hovered.delete(tl); updateSpot(tl); });
+    track.addEventListener('focusout', () => { hovered.delete(track); updateLit(track); });
 
-    // Mouse drag to scroll, like swiping on a touch screen
+    // Drag with the mouse, the way a finger drags on a phone
     let drag = null;
-    tl.addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'mouse' || e.button || tl.classList.contains('fits')) return;
-      drag = { x: e.clientX, left: tl.scrollLeft, moved: false };
+    track.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button || track.classList.contains('fits')) return;
+      drag = { x: e.clientX, left: track.scrollLeft, moved: false };
     });
     window.addEventListener('pointermove', (e) => {
       if (!drag) return;
       const dx = e.clientX - drag.x;
       if (!drag.moved && Math.abs(dx) < 5) return;
       drag.moved = true;
-      tl.classList.add('dragging');
-      tl.scrollLeft = drag.left - dx;
+      track.classList.add('dragging');
+      track.scrollLeft = drag.left - dx;
     });
     window.addEventListener('pointerup', () => {
       if (!drag) return;
       const { moved } = drag;
       drag = null;
-      tl.classList.remove('dragging');
-      // A drag that ends over a link must not open it
-      if (moved) tl.addEventListener('click', (e) => e.preventDefault(), { once: true, capture: true });
+      track.classList.remove('dragging');
+      // A drag that happens to end on a link must not open it
+      if (moved) track.addEventListener('click', (e) => e.preventDefault(), { once: true, capture: true });
     });
   }
 
-  for (const btn of document.querySelectorAll('.tl-btn')) {
+  for (const btn of document.querySelectorAll('.track-btn')) {
     btn.addEventListener('click', () => {
-      const tl = document.getElementById(btn.dataset.for);
-      tl.scrollBy({ left: Number(btn.dataset.dir) * ITEM_W, behavior: 'smooth' });
+      const track = document.getElementById(btn.dataset.for);
+      // data-dir is the reading direction: -1 towards the newest, +1 towards the oldest
+      const away = getComputedStyle(track).direction === 'rtl' ? -1 : 1;
+      track.scrollBy({ left: Number(btn.dataset.dir) * away * STOP_W, behavior: 'smooth' });
     });
   }
+
   window.addEventListener('resize', () => {
-    document.querySelectorAll('.timeline').forEach(layoutTimeline);
+    document.querySelectorAll('.track').forEach(layoutTrack);
   });
 }
 
@@ -366,31 +386,40 @@ function hitLines(p, visibleText) {
   return lines;
 }
 
+// One record in the register: the work, its venue and the people on it, with
+// the year in agate at the line's far edge, the way a paper sets a listing.
 function pubItem(p) {
   const soon = p.status === 'Forthcoming';
   // The title opens the publication's own page, which holds its links.
   const main = el('p', { class: 'main' },
     el('a', { href: pubPath(p) }, ...highlight(p['title_' + lang])));
 
+  // The year opens the byline as a dateline does, in agate, with no dot after it.
   const when = soon ? t('forthcoming') : String(p.year || '');
-  const meta = el('p', { class: 'meta' },
-    el('span', { class: soon ? 'when soon' : 'when' }, ...highlight(when)),
-    ' · ', ...highlightNodes(linkOrgs([p['venue_' + lang], peopleLine(p)].filter(Boolean).join(' · '))));
+  const whenSpan = el('span', { class: 'pub__when' },
+    el('span', { class: soon ? 'when soon' : 'when' }, ...highlight(when)));
 
-  const hits = query.trim() ? hitLines(p, main.textContent + ' ' + meta.textContent) : [];
+  const byline = [p['venue_' + lang], peopleLine(p)].filter(Boolean).join(' · ');
+  const meta = el('p', { class: 'meta' },
+    whenSpan,
+    byline ? el('span', { class: 'meta__rest' }, ...highlightNodes(linkOrgs(byline))) : null);
+
+  const seen = [main, meta].map((n) => n.textContent).join(' ');
+  const hits = query.trim() ? hitLines(p, seen) : [];
 
   // Straight to the publication, when it is online: a file, a video or a page
   const links = (p.links || []).map((href) => {
-    const a = externalLink(href, t(linkKind(href)), { class: 'pub-open' });
+    const a = externalLink(href, linkLabel(href), { class: 'pub-open' });
     a.insertAdjacentHTML('beforeend', OPEN_ICON);
     return a;
   });
 
   return el('li', { class: 'pub', 'data-year': soon ? 'soon' : String(p.year || '') },
-    main,
-    meta,
-    ...hits,
-    links.length ? el('p', { class: 'pub-actions' }, ...links) : null);
+    el('div', { class: 'pub__body' },
+      main,
+      meta,
+      ...hits,
+      links.length ? el('p', { class: 'pub-actions' }, ...links) : null));
 }
 
 function chip(label, count, pressed, onClick) {
@@ -430,6 +459,8 @@ function renderSearch() {
   input.setAttribute('aria-label', t('searchPubs'));
 }
 
+let riseRows = true;
+
 function renderPubs() {
   let list = sortPubs(pubs.filter(isShown), newestFirst);
   // A search shows every match.
@@ -439,17 +470,14 @@ function renderPubs() {
     ? list.map(pubItem)
     : [el('li', { class: 'pub-error' }, t('noResults'))]));
   $('.show-all').hidden = !limited;
-  if (animateRows) reveal(document.querySelectorAll('.pub'));
-  animateRows = false;
+  // The first run and "show all" let the listings rise in; typing does not,
+  // because a reader watching results narrow wants them at once.
+  if (riseRows) reveal($('.pub-list').children, 35);
+  riseRows = false;
 
-  // Start the counter on the list's first real year without rolling to it.
+  // Start the folio on the list's first real year.
   const firstYear = list.find((p) => p.status !== 'Forthcoming' && p.year);
-  if (firstYear) {
-    odo.classList.add('instant');
-    setDigits(String(firstYear.year));
-    odo.offsetHeight; // apply before re-enabling the transition
-    odo.classList.remove('instant');
-  }
+  if (firstYear) setDigits(String(firstYear.year));
   updateYear();
 }
 
@@ -483,26 +511,18 @@ $('.search input').addEventListener('keydown', (e) => {
 
 $('.show-all').addEventListener('click', () => {
   expanded = true;
-  animateRows = true;
+  riseRows = true;
   renderPubs();
   saveState();
 });
 
-/* ---------- Sticky year with rolling digits ---------- */
+/* ---------- The folio: the year the reader is in ---------- */
 
 const odo = $('.odo');
 const rail = $('.year-rail');
-const digits = [0, 1, 2, 3].map(() => {
-  const strip = el('span', { class: 'strip' },
-    ...Array.from({ length: 10 }, (_, n) => el('span', {}, String(n))));
-  odo.append(el('span', { class: 'digit' }, strip));
-  return strip;
-});
 
 function setDigits(year) {
-  [...year].forEach((d, i) => {
-    digits[i].style.transform = `translateY(-${d}em)`;
-  });
+  if (odo.textContent !== year) odo.textContent = year;
 }
 
 function showYear(value) {
@@ -541,42 +561,30 @@ function renderStats() {
     books: published.filter((p) => p.group === 'books').length,
     years: new Date().getFullYear() - FIRST_YEAR_AT_BIRZEIT,
   };
-  const nums = [...document.querySelectorAll('[data-stat]')];
-  // Final values stay in place until the count-up actually starts, so
-  // anything reading the page early (or with no animation) sees the real numbers.
-  nums.forEach((n) => { n.textContent = values[n.dataset.stat]; });
-
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced || !('IntersectionObserver' in window)) return;
-
-  const countUp = () => {
-    const start = performance.now();
-    const duration = 1500;
-    const step = (now) => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
-      nums.forEach((n) => { n.textContent = Math.round(values[n.dataset.stat] * eased); });
-      if (progress < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  };
-
-  const observer = new IntersectionObserver((entries) => {
-    if (entries.some((e) => e.isIntersecting)) {
-      observer.disconnect();
-      countUp();
-    }
-  }, { threshold: 0.4 });
-  observer.observe($('.stats'));
+  // The markup already carries these numbers, and the strip has been counting
+  // up to them since the page loaded. Only step in if the data disagrees.
+  document.querySelectorAll('[data-stat]').forEach((n) => {
+    const to = values[n.dataset.stat];
+    if (String(to) !== n.dataset.printed) countOnView(n, to);
+  });
 }
 
 /* ---------- Start ---------- */
 
 setLang(initialLang());
+initTrack();
 
-reveal(document.querySelectorAll('.intro > *, .pubs-head, .toolbar, .cv h2, .contact h2, .icons li'));
-reveal(document.querySelectorAll('.timeline'));
-initTimelines();
+// The four figures are printed in the markup, so they are right with scripting
+// off; with it on they start at zero and run up the first time the strip is
+// looked at, without waiting on the register to load.
+document.querySelectorAll('[data-stat]').forEach((n) => {
+  n.dataset.printed = n.textContent.trim();
+  countOnView(n, Number(n.dataset.printed));
+});
+
+reveal([$('.masthead h1'), $('.masthead .standfirst')].filter(Boolean), 90);
+reveal(document.querySelectorAll('.note .portrait, .note__body > *, .register__head, .toolbar, .score__row > li, .posts__head, .close h2, .close .lead, .directory li'), 70);
+reveal(document.querySelectorAll('.track'));
 
 fetch('publications.json')
   .then((r) => {

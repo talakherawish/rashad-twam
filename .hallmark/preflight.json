@@ -1,0 +1,23 @@
+{
+  "designMd": null,
+  "brandSpec": null,
+  "brand": {
+    "verdict": "no chosen brand",
+    "note": "navy #1E3A5F and burgundy #7A1F3D are the previous build's palette, not a named brand: no brand file, no logo in those colours, no token names of their own. The Qarar mark (#BE1622) belongs to a separate organisation the site links to, not to this site.",
+    "source": "styles.css:1-15"
+  },
+  "fonts": { "found": ["IBM Plex Sans Arabic 300/400/600", "IBM Plex Sans 300/400/600"], "source": "index.html:25, styles.css:12-13" },
+  "palette": { "found": ["#FFFFFF", "#16181B", "#4A5058", "#6A7079", "#E3E6EA", "#1E3A5F", "#0F2440", "#EEF2F7", "#7A1F3D", "#F7EDF0"], "source": "styles.css:1-15" },
+  "framework": "none: static HTML, hand-written CSS, vanilla ES modules-free JS; no package.json, no build step except scripts/build-pages.js",
+  "spacing": "ad hoc pixel values, no scale",
+  "motion": "hand-written: IntersectionObserver reveals (common.js), a count-up (main.js), a digit odometer (main.js)",
+  "product": { "reachable": true, "how": "static site served from the folder at http://localhost:5173", "captured": "render tier, .hallmark/before" },
+  "inspoMcp": false,
+  "togetherApiKey": false,
+  "pages": [
+    { "route": "/", "file": "index.html", "kind": "page" },
+    { "route": "/p/<id>/", "file": "templates/publication.html", "kind": "page", "instances": 75, "generatedBy": "scripts/build-pages.js" }
+  ],
+  "data": { "publications": "publications.json, 75 entries", "cv": "main.js:5-37, 6 appointments and 3 degrees", "i18n": "common.js:4-140, ar and en" },
+  "genre": { "value": "editorial", "inferred": true, "why": "the page is unstamped; content-led, a scholar's catalogue of written work" }
+}

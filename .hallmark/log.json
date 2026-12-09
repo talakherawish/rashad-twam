@@ -1,0 +1,35 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "shape": "Index-First",
+  "theme": "newsprint",
+  "axes": "light/serif/warm-with-ink-blue",
+  "hero": "the note: the portrait, the bio and the three degrees",
+  "nav": "search-led sticky bar, blurred, with a pill language switch",
+  "footer": "index columns, three",
+  "imagery": "the portrait, natural, one slot; six institution logos levelled to one plate height",
+  "photos": [],
+  "entry": "rise on view",
+  "sections": [
+   "note",
+   "register",
+   "score",
+   "posts",
+   "close",
+   "colophon"
+  ],
+  "signature": "the register: 75 works as ruled listings under a running year folio",
+  "waived": [
+   "44c",
+   "49b",
+   "79",
+   "77",
+   "78"
+  ],
+  "prompt": "redesign keeping an academic sophisticated look; then: the thmanyah typeface, colour, experience side by side, motion back, nicer search and language switch, the note to the top",
+  "fingerprint": "thmanyah-superfamily-ink-blue-committed-ruled-register-track",
+  "date": "2026-12-08"
+ }
+]

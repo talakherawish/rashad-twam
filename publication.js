@@ -10,6 +10,7 @@ let abstractOpen = false;
 
 // Abstracts longer than this start folded behind "Read more".
 const FOLD_AT = 900;
+const FOLD_PARAS = 2;
 const ARROW_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
 const CHEVRON_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
 
@@ -48,11 +49,14 @@ function renderAbstract() {
 
   const text = pub['abstract_' + abstractLang];
   $('.abstract h2').textContent = t(abstractLang === lang ? 'abstract' : 'abstractOther');
-  $('.abstract-text').replaceChildren(...paragraphs(text, abstractLang));
-  $('.abstract-text p')?.classList.add('lead');
+  const paras = paragraphs(text, abstractLang);
+  paras[0]?.classList.add('lead');
 
-  const long = text.length > FOLD_AT;
-  $('.abstract-text').classList.toggle('folded', long && !abstractOpen);
+  // Folded, the tail leaves the document rather than hiding under the page
+  // below it: text laid out where nothing paints it is text nobody can read.
+  const long = paras.length > FOLD_PARAS && text.length > FOLD_AT;
+  $('.abstract-text').replaceChildren(
+    ...(long && !abstractOpen ? paras.slice(0, FOLD_PARAS) : paras));
   $('.read-more').hidden = !long;
   $('.read-more').textContent = t(abstractOpen ? 'readLess' : 'readMore');
   $('.read-more').setAttribute('aria-expanded', String(abstractOpen));
@@ -102,7 +106,7 @@ function renderPub() {
   const links = pub.links || [];
   $('.pub-links').hidden = !links.length;
   $('.pub-links').replaceChildren(...links.map((href, i) => {
-    const a = externalLink(href, t(linkKind(href)),
+    const a = externalLink(href, linkLabel(href),
       { class: i ? 'pub-link' : 'pub-link primary' });
     a.insertAdjacentHTML('beforeend', ARROW_ICON);
     return a;
@@ -146,8 +150,4 @@ fetch(root + 'publications.json')
   .catch(() => {
     failed = true;
     renderPub();
-  })
-  .finally(() => {
-    reveal(document.querySelectorAll(
-      'article > :not([hidden]), .pub-nav, .related:not([hidden]), .contact h2, .icons li'));
   });
