@@ -28,14 +28,14 @@ const pubHref = (p) => root + pubPath(p);
 
 // "Newer" points back toward the start of the line, "older" onward, as in the list.
 function navLink(p, key) {
-  // The label and title sit in .pub-nav-peek: a card beside the button on wide
-  // screens, plain content of the link everywhere else.
-  const when = p.status === 'Forthcoming' ? t('forthcoming') : String(p.year || '');
+  // The label names the move, not the publication's age: a reader at the foot
+  // of a record wants the previous one and the next one, in the register's own
+  // order. The arrow sits on the outer edge, pointing the way it goes.
   const a = el('a', { class: 'pub-nav-link ' + key, href: pubHref(p), 'aria-label': `${t(key)}: ${p['title_' + lang]}` },
     el('span', { class: 'pub-nav-peek' },
-      el('span', { class: 'pub-nav-label' }, when ? `${t(key)} · ${when}` : t(key)),
+      el('span', { class: 'pub-nav-label' }, t(key)),
       el('span', { class: 'pub-nav-title', dir: 'auto' }, p['title_' + lang])));
-  a.insertAdjacentHTML('afterbegin', CHEVRON_ICON);
+  a.insertAdjacentHTML(key === 'older' ? 'beforeend' : 'afterbegin', CHEVRON_ICON);
   return a;
 }
 
