@@ -912,6 +912,8 @@ html[lang="ar"] .pub-link { font-size: var(--text-md); }
 html[lang="ar"] .facts { font-size: var(--text-md); }
 .facts dt { color: var(--color-muted); }
 .facts dd { margin: 0; color: var(--color-ink); font-weight: 500; }
+/* English values keep their English-page setting on the Arabic page too. */
+.facts dd[lang="en"] { font-size: var(--text-sm); line-height: 1.55; }
 
 .abstract { margin-top: var(--space-2xl); }
 .abstract h2 { font-size: var(--text-2xl); }

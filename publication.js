@@ -14,8 +14,13 @@ const FOLD_PARAS = 2;
 const ARROW_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
 const CHEVRON_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
 
+// A value carries its own language, so one written only in English (a year,
+// "SSRN", the volume and pages) is set the same on both pages.
 function fact(label, ...value) {
-  return [el('dt', {}, label), el('dd', { dir: 'auto' }, ...value)];
+  const text = value.map((v) => (typeof v === 'string' ? v : v.textContent)).join('');
+  const valueLang = /[؀-ۿ]/.test(text) ? 'ar' : 'en';
+  return [el('dt', {}, label),
+    el('dd', { lang: valueLang, dir: valueLang === 'ar' ? 'rtl' : 'ltr' }, ...value)];
 }
 
 // Abstracts may hold several paragraphs separated by blank lines.
