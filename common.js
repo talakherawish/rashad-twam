@@ -193,6 +193,14 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+// The language a piece of data is written in, by its first letter (a line
+// holding both reads as the one it opens with). Text set in its own language
+// looks the same whichever page shows it: "SSRN" on the Arabic page is set as
+// it is on the English one.
+function textLang(text) {
+  return /^[^A-Za-z؀-ۿ]*[؀-ۿ]/.test(String(text)) ? 'ar' : 'en';
+}
+
 function externalLink(href, text, attrs = {}) {
   return el('a', { href, target: '_blank', rel: 'noopener', ...attrs }, text);
 }

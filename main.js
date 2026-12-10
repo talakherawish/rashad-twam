@@ -400,12 +400,9 @@ function hitLines(p, visibleText) {
     const found = missing.filter((w) => folded.includes(w));
     if (!found.length) continue;
     missing = missing.filter((w) => !found.includes(w));
-    // The snippet carries its own language (by its first letter, as some
-    // lines hold both), so it reads the same whichever page it is on.
-    const valueLang = /^[^A-Za-z؀-ۿ]*[؀-ۿ]/.test(value) ? 'ar' : 'en';
     lines.push(el('p', { class: 'hit' },
       label ? el('span', { class: 'hit-label' }, label + ': ') : null,
-      el('span', { lang: valueLang, dir: 'auto' }, ...snippet(value, words))));
+      el('span', { lang: textLang(value), dir: 'auto' }, ...snippet(value, words))));
   }
   return lines;
 }
@@ -423,10 +420,15 @@ function pubItem(p) {
   const whenSpan = el('span', { class: 'pub__when' },
     el('span', { class: soon ? 'when soon' : 'when' }, ...highlight(when)));
 
-  const byline = [p['venue_' + lang], peopleLine(p)].filter(Boolean).join(' · ');
+  // The venue carries its own language, so an English one keeps its size here.
+  const venue = p['venue_' + lang];
+  const people = peopleLine(p);
   const meta = el('p', { class: 'meta' },
     whenSpan,
-    byline ? el('span', { class: 'meta__rest' }, ...highlightNodes(linkOrgs(byline))) : null);
+    venue || people ? el('span', { class: 'meta__rest' },
+      venue ? el('span', { class: 'venue', lang: textLang(venue) }, ...highlightNodes(linkOrgs(venue))) : null,
+      venue && people ? ' · ' : null,
+      ...(people ? highlightNodes(linkOrgs(people)) : [])) : null);
 
   const seen = [main, meta].map((n) => n.textContent).join(' ');
   const hits = query.trim() ? hitLines(p, seen) : [];

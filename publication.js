@@ -18,7 +18,7 @@ const CHEVRON_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 1
 // "SSRN", the volume and pages) is set the same on both pages.
 function fact(label, ...value) {
   const text = value.map((v) => (typeof v === 'string' ? v : v.textContent)).join('');
-  const valueLang = /[؀-ۿ]/.test(text) ? 'ar' : 'en';
+  const valueLang = textLang(text);
   return [el('dt', {}, label),
     el('dd', { lang: valueLang, dir: valueLang === 'ar' ? 'rtl' : 'ltr' }, ...value)];
 }
@@ -86,7 +86,9 @@ function renderNav() {
     el('a', { href: pubHref(p), dir: 'auto' }, p['title_' + lang]),
     el('p', { class: 'meta' },
       el('span', { class: 'when' }, p.status === 'Forthcoming' ? t('forthcoming') : String(p.year || '')),
-      p['venue_' + lang] ? ' · ' + p['venue_' + lang] : ''))));
+      ...(p['venue_' + lang]
+        ? [' · ', el('span', { class: 'venue', lang: textLang(p['venue_' + lang]) }, p['venue_' + lang])]
+        : [])))));
 }
 
 function renderPub() {
