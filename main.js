@@ -553,19 +553,34 @@ document.addEventListener('keydown', (e) => {
 });
 
 // The bar marks the part of the page the reader is in: the one crossing a
-// line a little above the middle of the screen.
+// line a little above the middle of the screen. Contact is too near the foot
+// to ever reach that line, so once the page is scrolled to its end, the last
+// part counts as the one being read.
 const spied = [...document.querySelectorAll('.sections a')]
   .map((a) => [a, document.querySelector(a.hash)?.closest('section')])
   .filter(([, section]) => section);
-if ('IntersectionObserver' in window && spied.length) {
-  const spy = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      const [link] = spied.find(([, section]) => section === e.target);
-      if (e.isIntersecting) link.setAttribute('aria-current', 'true');
-      else link.removeAttribute('aria-current');
-    }
-  }, { rootMargin: '-40% 0px -59% 0px' });
-  spied.forEach(([, section]) => spy.observe(section));
+
+function updateSpy() {
+  const line = innerHeight * 0.4;
+  const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+  const current = atEnd ? spied[spied.length - 1] : spied.find(([, section]) => {
+    const r = section.getBoundingClientRect();
+    return r.top <= line && r.bottom > line;
+  });
+  for (const pair of spied) {
+    if (pair === current) pair[0].setAttribute('aria-current', 'true');
+    else pair[0].removeAttribute('aria-current');
+  }
+}
+
+if (spied.length) {
+  let spyFrame = 0;
+  addEventListener('scroll', () => {
+    cancelAnimationFrame(spyFrame);
+    spyFrame = requestAnimationFrame(updateSpy);
+  }, { passive: true });
+  addEventListener('resize', updateSpy);
+  updateSpy();
 }
 
 $('.show-all').addEventListener('click', () => {
