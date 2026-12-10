@@ -282,15 +282,34 @@ function queryWords() {
   return fold(query).split(/\s+/).filter(Boolean);
 }
 
-// Every field of a publication, both languages, links and DOIs included.
+// The filter that holds a publication, by its label in both languages.
+function kindLabels(p) {
+  const key = filters.find(([, groups]) => groups.includes(p.group))?.[0];
+  return key ? [i18n.ar[key], i18n.en[key]] : [];
+}
+
+const readableUrl = (href) => {
+  try { return decodeURI(href); } catch { return href; }
+};
+
+// Every field of a publication, both languages, links and DOIs included, and
+// the words the page itself sets beside them: the filter it sits under, "with"
+// and "Foreword by" before the people, "Forthcoming" in place of a year.
 const searchText = new WeakMap();
 
 function matchesQuery(p) {
   const words = queryWords();
   if (!words.length) return true;
   if (!searchText.has(p)) {
-    const { id, group, ...fields } = p;
-    searchText.set(p, fold(Object.values(fields).flat().join('\n')));
+    const { id, group, status, links, ...fields } = p;
+    const both = (key) => [i18n.ar[key], i18n.en[key]];
+    searchText.set(p, fold([
+      ...Object.values(fields),
+      ...(links || []).map(readableUrl),
+      ...kindLabels(p),
+      ...(status === 'Forthcoming' ? both('forthcoming') : []),
+      ...(p.coauthors_ar || p.coauthors_en ? [...both('with'), ...both('foreword')] : []),
+    ].join('\n')));
   }
   const text = searchText.get(p);
   return words.every((w) => text.includes(w));
@@ -359,10 +378,12 @@ function hiddenFields(p) {
     [t('abstract'), p['abstract_' + lang]],
     [t('abstract'), p['abstract_' + other]],
     [t('details'), p.details],
-    [t('link'), (p.links || []).join(' ')],
+    [t('link'), (p.links || []).map(readableUrl).join(' ')],
     [t('venue'), p['venue_' + other]],
     ['', p['coauthors_' + other]],
-    ['', [p['category_' + lang], p['category_' + other]].join(' · ')],
+    // The filter's name joins the category only when it is what was searched for.
+    ['', [...new Set([p['category_' + lang], p['category_' + other],
+      ...kindLabels(p).filter((label) => queryWords().some((w) => fold(label).includes(w)))])].join(' · ')],
     [t('date'), [p['date_' + lang], p['date_' + other]].join(' · ')],
   ].filter(([, value]) => value);
 }
@@ -379,9 +400,12 @@ function hitLines(p, visibleText) {
     const found = missing.filter((w) => folded.includes(w));
     if (!found.length) continue;
     missing = missing.filter((w) => !found.includes(w));
+    // The snippet carries its own language (by its first letter, as some
+    // lines hold both), so it reads the same whichever page it is on.
+    const valueLang = /^[^A-Za-z؀-ۿ]*[؀-ۿ]/.test(value) ? 'ar' : 'en';
     lines.push(el('p', { class: 'hit' },
       label ? el('span', { class: 'hit-label' }, label + ': ') : null,
-      el('span', { dir: 'auto' }, ...snippet(value, words))));
+      el('span', { lang: valueLang, dir: 'auto' }, ...snippet(value, words))));
   }
   return lines;
 }

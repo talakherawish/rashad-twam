@@ -403,9 +403,11 @@ html[lang="ar"] .pub__when { font-size: var(--text-md); }
   max-width: 70ch;
   color: var(--color-ink-2);
   font-size: var(--text-sm);
+  line-height: 1.55;
   overflow-wrap: break-word;
 }
-html[lang="ar"] .pub .hit { font-size: var(--text-md); }
+/* A search snippet keeps one setting on both pages, the English page's, as
+   it is often the same text in the same language whichever page shows it. */
 .pub .hit-label { color: var(--color-muted); }
 
 .pub-error { padding-block: var(--space-lg); color: var(--color-ink-2); }
