@@ -132,6 +132,47 @@ $('.read-more').addEventListener('click', () => {
 
 document.addEventListener('langchange', renderPub);
 
+/* ---------- Previous / next ----------
+   Stepping along the register swaps the record in place instead of loading a
+   new page, so the reader stays where they are: the row of the two links is
+   held at the same height on screen while the record above it changes. */
+
+const idFromPath = () => Number((location.pathname.match(/\/p\/(\d+)\/?$/) || [])[1]);
+
+function showPub(next, { anchor, focusKey } = {}) {
+  const before = anchor?.getBoundingClientRect().top;
+  pub = next;
+  abstractOpen = false;
+  document.body.dataset.pub = String(pub.id);
+  const canonical = $('link[rel="canonical"]');
+  if (canonical) canonical.href = canonical.href.replace(/p\/\d+\/$/, `p/${pub.id}/`);
+  renderPub();
+  if (anchor) window.scrollBy({ top: anchor.getBoundingClientRect().top - before, behavior: 'instant' });
+  if (focusKey) ($(`.pub-nav .${focusKey}`) || $('.pub-nav-link'))?.focus({ preventScroll: true });
+}
+
+$('.pub-nav').addEventListener('click', (e) => {
+  const link = e.target.closest('.pub-nav-link');
+  // A new tab or window is the browser's business, not ours.
+  if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const next = pubs.find((p) => link.href === new URL(pubHref(p), location.href).href);
+  if (!next) return;
+  try {
+    history.pushState(null, '', link.href);
+  } catch (err) {
+    return; // e.g. opened from disk, where the address can't be rewritten: load the page instead
+  }
+  e.preventDefault();
+  showPub(next, { anchor: $('.pub-nav'), focusKey: link.classList.contains('older') ? 'older' : 'newer' });
+});
+
+// Back and forward through records stepped to in place; the browser puts the
+// scroll back where it was.
+window.addEventListener('popstate', () => {
+  const next = pubs.find((p) => p.id === idFromPath());
+  if (next && next !== pub) showPub(next);
+});
+
 /* ---------- Start ---------- */
 
 setLang(initialLang());

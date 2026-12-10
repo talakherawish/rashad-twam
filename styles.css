@@ -916,10 +916,11 @@ html[lang="ar"] .facts { font-size: var(--text-md); }
 .abstract { margin-top: var(--space-2xl); }
 .abstract h2 { font-size: var(--text-2xl); }
 .abstract-text { margin-top: var(--space-md); max-width: min(68ch, 40rem); }
-.abstract-text p { margin-top: var(--space-md); color: var(--color-ink-2); line-height: 1.7; }
-html[lang="ar"] .abstract-text p { line-height: 1.95; }
+/* An abstract is set by its own language, never the page's: an Arabic-only
+   abstract looks the same whichever language the reader has chosen, and every
+   Arabic abstract takes the more compact setting it has on the English page. */
+.abstract-text p { margin-top: var(--space-md); color: var(--color-ink-2); font-size: var(--text-md); line-height: 1.7; }
 .abstract-text p.lead { margin-top: 0; color: var(--color-ink); font-size: var(--text-lg); }
-html[lang="ar"] .abstract-text p.lead { font-size: var(--text-xl); }
 .read-more {
   min-height: 44px;
   color: var(--color-accent);
