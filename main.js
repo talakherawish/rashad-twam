@@ -533,6 +533,41 @@ $('.search input').addEventListener('keydown', (e) => {
   }
 });
 
+// The bar's search button, and "/" from anywhere: bring the register's head
+// into view, with the cursor in its search.
+function goToSearch() {
+  $('.register__head').scrollIntoView({ block: 'start' });
+  $('#search').focus({ preventScroll: true });
+}
+
+$('.to-search').addEventListener('click', (e) => {
+  e.preventDefault();
+  goToSearch();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+  e.preventDefault();
+  goToSearch();
+});
+
+// The bar marks the part of the page the reader is in: the one crossing a
+// line a little above the middle of the screen.
+const spied = [...document.querySelectorAll('.sections a')]
+  .map((a) => [a, document.querySelector(a.hash)?.closest('section')])
+  .filter(([, section]) => section);
+if ('IntersectionObserver' in window && spied.length) {
+  const spy = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const [link] = spied.find(([, section]) => section === e.target);
+      if (e.isIntersecting) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
+  }, { rootMargin: '-40% 0px -59% 0px' });
+  spied.forEach(([, section]) => spy.observe(section));
+}
+
 $('.show-all').addEventListener('click', () => {
   expanded = true;
   riseRows = true;
@@ -607,8 +642,11 @@ document.querySelectorAll('[data-stat]').forEach((n) => {
 });
 
 reveal([$('.masthead h1'), $('.masthead .standfirst')].filter(Boolean), 90);
-reveal(document.querySelectorAll('.note .portrait, .note__body > *, .register__head, .toolbar, .score__row > li, .posts__head, .close h2, .close .lead, .directory li'), 70);
+reveal(document.querySelectorAll('.note .portrait, .note__body > *, .register__head, .register .search, .toolbar, .score__row > li, .posts__head, .close h2, .close .lead, .directory li'), 70);
 reveal(document.querySelectorAll('.track'));
+
+// Arriving from a record's search button.
+if (location.hash === '#search') goToSearch();
 
 fetch('publications.json')
   .then((r) => {

@@ -84,7 +84,7 @@ button { color: inherit; background: none; border: 0; padding: 0; cursor: pointe
 }
 .skip:focus-visible { top: var(--space-md); }
 
-/* ---------- The bar: the register's search, sticky ---------- */
+/* ---------- The bar: the page's parts, sticky ---------- */
 
 /* The bar and the masthead are one nameplate, printed in the committed ink
    blue. The bar stays at the top, so the colour never leaves the page. */
@@ -122,14 +122,62 @@ button { color: inherit; background: none; border: 0; padding: 0; cursor: pointe
   margin-inline-start: auto;
 }
 
-/* The command pill: a square field, the paper a step down from the bar. */
-.search {
-  position: relative;
-  flex: 1 1 22rem;
+/* The page's four parts, beside the name. The one the reader is in is underlined. */
+.sections {
   display: flex;
   align-items: center;
-  min-width: 0;
+  gap: var(--space-3xs);
+  margin-inline-start: var(--space-md);
+}
+.sections a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--space-sm);
+  color: color-mix(in oklab, var(--color-field-ink) 78%, var(--color-field));
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  text-decoration: none;
+  text-underline-offset: 0.35em;
+  transition: color var(--dur-short) var(--ease-out);
+}
+html[lang="ar"] .sections a { font-size: var(--text-md); }
+.sections a:hover {
+  color: var(--color-field-ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--color-field-ink) 50%, var(--color-field));
+  text-decoration-thickness: 2px;
+}
+.sections a[aria-current] {
+  color: var(--color-field-ink);
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+
+/* Round icon buttons on the bar: the way to the search, and the phone menu. */
+.bar__icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-control);
+  color: var(--color-field-ink);
+  transition: background-color var(--dur-short) var(--ease-out);
+}
+.bar__icon:hover, .bar__icon[aria-expanded="true"] { background: color-mix(in oklab, var(--color-field-ink) 14%, var(--color-field)); }
+.bar__icon:active { transform: translateY(1px); }
+.bar__icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.menu-btn { display: none; }
+
+/* The register's search: a pill on the paper, above the filters. */
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
   max-width: 34rem;
+  margin-top: var(--space-md);
 }
 .search svg {
   position: absolute;
@@ -137,7 +185,7 @@ button { color: inherit; background: none; border: 0; padding: 0; cursor: pointe
   width: 17px;
   height: 17px;
   fill: none;
-  stroke: color-mix(in oklab, var(--color-field-ink) 62%, var(--color-field));
+  stroke: var(--color-muted);
   stroke-width: 2;
   stroke-linecap: round;
   pointer-events: none;
@@ -146,25 +194,24 @@ button { color: inherit; background: none; border: 0; padding: 0; cursor: pointe
 .search input {
   width: 100%;
   min-width: 0;
-  min-height: 42px;
+  min-height: 46px;
   padding-inline: calc(var(--space-xl) + var(--space-3xs)) var(--space-md);
-  border: var(--rule-hair) solid color-mix(in oklab, var(--color-field-ink) 52%, var(--color-field));
+  border: var(--rule-hair) solid var(--color-rule);
   border-radius: var(--radius-control);
-  background: color-mix(in oklab, var(--color-field-ink) 11%, var(--color-field));
-  color: var(--color-field-ink);
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: inherit;
   font-size: var(--text-md);
   outline: 2px solid transparent;
   outline-offset: 2px;
-  transition: background-color var(--dur-short) var(--ease-out);
+  transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
 }
-.search input::placeholder { color: color-mix(in oklab, var(--color-field-ink) 58%, var(--color-field)); }
-.search input::-webkit-search-cancel-button { filter: invert(1); opacity: 0.6; cursor: pointer; }
-.search input:hover { background: color-mix(in oklab, var(--color-field-ink) 17%, var(--color-field)); }
-.search:focus-within svg { stroke: var(--color-field-ink); }
-.search input:focus { background: color-mix(in oklab, var(--color-field-ink) 20%, var(--color-field)); }
-.search input:focus-visible { outline-color: var(--color-field-ink); }
-.search input:active { background: color-mix(in oklab, var(--color-field-ink) 22%, var(--color-field)); }
+.search input::placeholder { color: var(--color-muted); }
+.search input::-webkit-search-cancel-button { cursor: pointer; }
+.search input:hover { border-color: var(--color-rule-2); background: color-mix(in oklab, var(--color-paper-2) 50%, var(--color-paper)); }
+.search:focus-within svg { stroke: var(--color-ink); }
+.search input:focus { border-color: var(--color-ink); background: var(--color-paper); }
+.search input:focus-visible { outline-color: var(--color-focus); }
 .search input:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* Two languages, one switch: the active one rides a slab of the paper. */
@@ -197,17 +244,6 @@ button { color: inherit; background: none; border: 0; padding: 0; cursor: pointe
 .lang-switch button:active { transform: translateY(1px); }
 .lang-switch button:disabled { opacity: 0.55; cursor: not-allowed; }
 
-.to-contact {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding-inline: var(--space-sm);
-  color: var(--color-field-ink);
-  font-size: var(--text-sm);
-  white-space: nowrap;
-  text-decoration-color: color-mix(in oklab, var(--color-field-ink) 50%, var(--color-field));
-}
-.to-contact:hover { color: var(--color-field-ink); text-decoration-color: currentColor; text-decoration-thickness: 2px; }
 
 /* ---------- The masthead ---------- */
 
@@ -814,19 +850,6 @@ html[lang="ar"] .colophon h2 { font-size: var(--text-md); }
 
 /* A record is a document: its column is narrower than the chrome around it. */
 .pub-page { max-width: 1080px; padding-top: var(--space-2xl); padding-bottom: var(--section-gap-s); }
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2xs);
-  min-height: 44px;
-  color: color-mix(in oklab, var(--color-field-ink) 85%, var(--color-field));
-  font-size: var(--text-sm);
-  text-decoration-color: color-mix(in oklab, var(--color-field-ink) 45%, transparent);
-}
-html[lang="ar"] .back { font-size: var(--text-md); }
-.back:hover { color: var(--color-field-ink); text-decoration-color: currentColor; }
-.back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-[dir="rtl"] .back svg { transform: scaleX(-1); }
 
 .pub-page article { margin-top: var(--space-md); }
 .kicker {
@@ -1047,6 +1070,30 @@ html[lang="ar"] .related-list .meta { font-size: var(--text-md); }
 }
 
 @media (max-width: 60rem) {
+  /* The parts fold behind the menu button, and open as a panel of the bar's
+     own blue hanging under it. */
+  .menu-btn { display: inline-grid; }
+  .sections {
+    display: none;
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin: 0;
+    padding: 0 var(--gutter) var(--space-md);
+    background: var(--color-field);
+    border-top: var(--rule-hair) solid color-mix(in oklab, var(--color-field-ink) 18%, var(--color-field));
+  }
+  .bar.menu-open .sections { display: flex; }
+  .sections a {
+    min-height: 52px;
+    padding-inline: 0;
+    font-size: var(--text-lg);
+    border-bottom: var(--rule-hair) solid color-mix(in oklab, var(--color-field-ink) 14%, var(--color-field));
+  }
+  html[lang="ar"] .sections a { font-size: var(--text-xl); }
   .track { --stop: 248px; }
   .pub-body { grid-template-columns: minmax(0, 1fr); }
   /* The folio becomes a ruled bar above the list. */
@@ -1070,9 +1117,10 @@ html[lang="ar"] .related-list .meta { font-size: var(--text-md); }
 
 @media (max-width: 40rem) {
   .track { --stop: 224px; }
-  .bar__in { flex-wrap: wrap; padding-block: var(--space-xs); row-gap: var(--space-2xs); }
-  .search { flex: 1 1 100%; order: 3; max-width: none; }
-  .bar__end { gap: var(--space-xs); }
+  /* Room is short: the switch offers only the language the reader isn't in. */
+  .bar__end { gap: var(--space-2xs); }
+  .lang-switch { padding: 0; border: 0; }
+  .lang-switch button[aria-pressed="true"] { display: none; }
   .masthead { padding-top: var(--space-2xl); }
   .entry { grid-template-columns: auto minmax(0, 1fr); row-gap: var(--space-2xs); }
   .entry .logo { grid-row: 1 / 4; width: 56px; height: 40px; }

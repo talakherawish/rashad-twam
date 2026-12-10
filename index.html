@@ -22,21 +22,27 @@
 <body>
   <a class="skip" href="#register" data-i18n="skipToRegister">إلى سجل المنشورات</a>
 
-  <!-- The bar is the register's own search, kept in reach at every scroll
-       position, with the two languages and the way to reach him. -->
+  <!-- The bar, kept in reach at every scroll position: the page's four parts,
+       a way straight to the register's search, and the two languages. On a
+       phone the parts fold behind the menu button. -->
   <div class="bar">
     <div class="container bar__in">
       <a class="bar__mark" href="#top" data-both="name"></a>
-      <label class="search">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input type="search" autocomplete="off" spellcheck="false">
-      </label>
+      <nav class="sections" id="sections" data-aria="sections">
+        <a href="#about" data-i18n="about"></a>
+        <a href="#pubs-h" data-i18n="publications"></a>
+        <a href="#experience-h" data-i18n="experience"></a>
+        <a href="#contact" data-i18n="contact"></a>
+      </nav>
       <div class="bar__end">
+        <a class="bar__icon to-search" href="#search" data-label="searchPubs">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
         <nav class="lang-switch" aria-label="Language" dir="ltr">
           <button type="button" data-lang="ar" lang="ar">العربية</button>
           <button type="button" data-lang="en" lang="en">English</button>
         </nav>
-        <a href="#contact" class="to-contact" data-label="contact" data-i18n="contact"></a>
+        <button type="button" class="bar__icon menu-btn" aria-expanded="false" aria-controls="sections" data-label="menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       </div>
     </div>
   </div>
@@ -68,7 +74,7 @@
 
     <!-- The note: who wrote the register, and where he read. -->
     <section class="note" aria-labelledby="note-h">
-      <div class="container note__grid">
+      <div class="container note__grid" id="about">
         <div>
           <figure class="portrait" data-slot="portrait" data-alt="A portrait of Rashad Twam, head and shoulders">
             <img src="assets/rashad.jpg" alt="" width="720" height="900" onerror="this.remove()">
@@ -96,6 +102,12 @@
             <span></span>
           </button>
         </div>
+        <!-- The search sits with the register it searches, so what it finds
+             narrows right under the reader's typing. -->
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="search" autocomplete="off" spellcheck="false">
+        </label>
         <div class="toolbar">
           <div class="filters" role="group" aria-labelledby="pubs-h"></div>
         </div>
@@ -158,7 +170,7 @@
           <h2 data-i18n="colophonPage"></h2>
           <ul>
             <li><a href="#register" data-i18n="publications"></a></li>
-            <li><a href="#experience" data-i18n="experience"></a></li>
+            <li><a href="#experience-h" data-i18n="experience"></a></li>
             <li><a href="#contact" data-i18n="contact"></a></li>
           </ul>
         </div>

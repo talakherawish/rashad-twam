@@ -36,7 +36,9 @@ const i18n = {
     with: 'مع',
     foreword: 'تقديم',
     link: 'رابط',
-    allPublications: 'جميع المنشورات',
+    about: 'نبذة',
+    sections: 'أقسام الصفحة',
+    menu: 'القائمة',
     openPublication: 'فتح المنشور',
     kindPdf: 'تحميل PDF',
     kindWatch: 'مشاهدة',
@@ -110,7 +112,9 @@ const i18n = {
     with: 'with',
     foreword: 'Foreword by',
     link: 'Link',
-    allPublications: 'All publications',
+    about: 'About',
+    sections: 'Page sections',
+    menu: 'Menu',
     openPublication: 'Open publication',
     kindPdf: 'Download PDF',
     kindWatch: 'Watch',
@@ -231,6 +235,16 @@ function setLang(next) {
     node.setAttribute('aria-label', t(node.dataset.label));
     node.title = t(node.dataset.label);
   });
+  document.querySelectorAll('[data-aria]').forEach((node) => {
+    node.setAttribute('aria-label', t(node.dataset.aria));
+  });
+  // On a record's page, links to the home page's parts carry the language.
+  const root = document.body.dataset.root;
+  if (root != null) {
+    document.querySelectorAll('a[data-hash]').forEach((a) => {
+      a.href = root + (lang === 'en' ? '?lang=en' : '') + a.dataset.hash;
+    });
+  }
   document.querySelectorAll('.lang-switch button').forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
   });
@@ -309,6 +323,27 @@ emailLink?.addEventListener('click', async () => {
 document.querySelectorAll('.lang-switch button').forEach((b) => {
   b.addEventListener('click', () => setLang(b.dataset.lang));
 });
+
+/* ---------- The menu (phones) ----------
+   On a narrow screen the page's parts fold behind one button. Choosing a
+   part, pressing Escape or touching anywhere else folds them away again. */
+
+const menuBtn = $('.menu-btn');
+const bar = menuBtn?.closest('.bar');
+
+function setMenu(open) {
+  bar.classList.toggle('menu-open', open);
+  menuBtn.setAttribute('aria-expanded', String(open));
+}
+
+if (menuBtn) {
+  menuBtn.addEventListener('click', () => setMenu(!bar.classList.contains('menu-open')));
+  $('.sections').addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && bar.classList.contains('menu-open')) { setMenu(false); menuBtn.focus(); }
+  });
+  document.addEventListener('pointerdown', (e) => { if (!bar.contains(e.target)) setMenu(false); });
+}
 
 // Every external link in the static HTML opens in a new tab.
 document.querySelectorAll('a[href^="http"]').forEach((a) => {

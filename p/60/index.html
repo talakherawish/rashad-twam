@@ -24,22 +24,29 @@
 <body data-pub="60" data-root="../../">
   <a class="skip" href="#main" data-i18n="skipToRecord">إلى المنشور</a>
 
-  <!-- On a record's own page the bar is the running head: whose paper it is,
-       the way back to the register, the two languages and the way to reach him. -->
+  <!-- On a record's own page the bar is the running head: the same bar as the
+       home page, its parts leading back to the home page's own. Contact is
+       this page's own close. -->
   <header class="bar masthead">
     <div class="container bar__in">
       <a href="../../" class="home bar__mark">
         <span data-both="name"></span>
       </a>
-      <a class="back" href="../../#pubs-h">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-        <span data-i18n="allPublications">جميع المنشورات</span></a>
+      <nav class="sections" id="sections" data-aria="sections">
+        <a href="../../#about" data-hash="#about" data-i18n="about"></a>
+        <a href="../../#pubs-h" data-hash="#pubs-h" data-i18n="publications"></a>
+        <a href="../../#experience-h" data-hash="#experience-h" data-i18n="experience"></a>
+        <a href="#contact" data-i18n="contact"></a>
+      </nav>
       <div class="bar__end">
+        <a class="bar__icon to-search" href="../../#search" data-hash="#search" data-label="searchPubs">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
         <nav class="lang-switch" aria-label="Language" dir="ltr">
           <button type="button" data-lang="ar" lang="ar">العربية</button>
           <button type="button" data-lang="en" lang="en">English</button>
         </nav>
-        <a href="#contact" class="to-contact" data-label="contact" data-i18n="contact"></a>
+        <button type="button" class="bar__icon menu-btn" aria-expanded="false" aria-controls="sections" data-label="menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       </div>
     </div>
   </header>
@@ -105,8 +112,8 @@
         <div>
           <h2 data-i18n="colophonPage"></h2>
           <ul>
-            <li><a href="../../#pubs-h" data-i18n="publications"></a></li>
-            <li><a href="../../#experience" data-i18n="experience"></a></li>
+            <li><a href="../../#pubs-h" data-hash="#pubs-h" data-i18n="publications"></a></li>
+            <li><a href="../../#experience-h" data-hash="#experience-h" data-i18n="experience"></a></li>
             <li><a href="#contact" data-i18n="contact"></a></li>
           </ul>
         </div>

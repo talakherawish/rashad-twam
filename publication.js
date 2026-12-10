@@ -90,7 +90,6 @@ function renderNav() {
 }
 
 function renderPub() {
-  $('.back').href = root + (lang === 'en' ? '?lang=en' : '') + '#pubs-h';
   $('.masthead .home').href = root + (lang === 'en' ? '?lang=en' : '');
 
   if (!pub) {
